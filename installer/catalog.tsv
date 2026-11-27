@@ -14,6 +14,7 @@ grep-app	skill	skills/grep-app	web	no	-	-	uv	-	Public GitHub code search
 web-search	skill	skills/web-search	web	no	-	web-fetch	uv,jina-cli,jina-key	-	Web and academic search
 web-fetch	skill	skills/web-fetch	web	no	-	web-search,agent-browser,chrome-cdp	curl,node-npx	-	Resilient URL reader
 lark-cli	skill	skills/lark-cli	integration	no	-	-	node-npx,lark-auth	-	Lark and Feishu CLI
+slack-cli	skill	skills/slack-cli	integration	no	-	-	curl,slack-cli,slack-auth	-	Slack CLI
 monitor-wakeup	skill	skills-codex/monitor-wakeup	claudish	no	-	-	-	codex	Session monitoring and wake-up
 sandbox	extension	extensions-pi/sandbox	alignment	no	-	-	-	pi	Declared access sandbox and permission review
 jobs	extension	extensions-pi/jobs	claudish	no	-	-	-	pi	Background job tools
@@ -32,7 +33,6 @@ ofox	extension	extensions-pi/ofox	integration	no	-	-	-	pi	Ofox provider with aut
 koozhan	extension	extensions-pi/koozhan	integration	no	-	-	-	pi	Koozhan provider with automatic model discovery
 rewind	extension	extensions-pi/rewind	claudish	no	-	-	-	pi	File checkpoints for code rewind
 pi-subagents	skill	skills-pi/pi-subagents	thinking	no	jobs,sandbox	subagent-cost	-	pi	Subagent orchestration
-herdr-team	skill	skills/herdr-team	thinking	no	-	-	herdr-cli	-	Cost-saving agent teams in Herdr
 fresh-arch	skill	skills/fresh-arch	thinking	no	-	grill-me	-	-	Fresh architecture design
 grill-me	skill	skills/grill-me	thinking	no	-	fresh-arch	-	-	Design interview
 writing-prompt	skill	skills/writing-prompt	writing	no	-	-	-	-	Modern prompt engineering

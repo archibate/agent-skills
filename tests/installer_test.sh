@@ -60,6 +60,8 @@ for skill in e2e-side-effect-safety; do
     catalog_entry=$(awk -F '\t' -v skill="$skill" '$1 == skill { print $4 ":" $5 }' "$ROOT/installer/catalog.tsv")
     [ "$catalog_entry" = alignment:no ] || fail "$skill should be an optional alignment skill, found: $catalog_entry"
 done
+slack_runtimes=$(awk -F '\t' '$1 == "slack-cli" { print $8 }' "$ROOT/installer/catalog.tsv")
+[ "$slack_runtimes" = curl,slack-cli,slack-auth ] || fail "expected slack-cli runtime checks to be curl,slack-cli,slack-auth, found: $slack_runtimes"
 
 printf '2. core profile and target layout\n'
 new_case core

@@ -151,7 +151,7 @@ target_index() {
 
 runtime_known() {
     case "$1" in
-        curl|uv|node-npx|node22|chrome-browser|chrome-debug|context7-key|jina-cli|jina-key|agent-browser-cli|agent-browser-runtime|lark-auth|herdr-cli) return 0 ;;
+        curl|uv|node-npx|node22|chrome-browser|chrome-debug|context7-key|jina-cli|jina-key|agent-browser-cli|agent-browser-runtime|lark-auth|slack-cli|slack-auth) return 0 ;;
         *) return 1 ;;
     esac
 }
@@ -776,9 +776,14 @@ runtime_probe() {
         lark-auth)
             RUNTIME_PROBE_MESSAGE="Lark authentication must be completed manually"
             ;;
-        herdr-cli)
-            command -v herdr >/dev/null 2>&1 && return 0
-            RUNTIME_PROBE_MESSAGE="Herdr is missing (see https://herdr.dev)"
+        slack-cli)
+            [ -x "$HOME/.slack/bin/slack" ] && return 0
+            if command -v curl >/dev/null 2>&1; then RUNTIME_PROBE_INSTALLABLE=1; fi
+            RUNTIME_PROBE_MESSAGE="Install the Slack CLI in your user account"
+            ;;
+        slack-auth)
+            if "$HOME/.slack/bin/slack" auth list --skip-update 2>/dev/null | grep -q 'Team ID'; then return 0; fi
+            RUNTIME_PROBE_MESSAGE="Slack authentication must be completed manually (slack login)"
             ;;
     esac
     return 1
@@ -818,6 +823,7 @@ runtime_command() {
             else printf '%s' "brew install agent-browser"; fi
             ;;
         agent-browser-runtime) printf '%s' "agent-browser install" ;;
+        slack-cli) printf '%s' "curl -fsSL https://downloads.slack-edge.com/slack-cli/install.sh | bash" ;;
         *) printf '%s' "manual setup" ;;
     esac
 }
@@ -1323,13 +1329,16 @@ run_runtime_action() {
             command -v agent-browser >/dev/null 2>&1 || return 1
             agent-browser install
             ;;
+        slack-cli)
+            curl -fsSL https://downloads.slack-edge.com/slack-cli/install.sh | bash
+            ;;
         *) return 1 ;;
     esac
 }
 
 install_runtime_dependencies() {
     [ "$SKIP_DEPS" -eq 0 ] || return 0
-    order="uv jina-cli agent-browser-cli agent-browser-runtime"
+    order="uv jina-cli agent-browser-cli agent-browser-runtime slack-cli"
     for runtime in $order; do
         idx=0
         while [ "$idx" -lt "${#RUNTIME_IDS[@]}" ]; do

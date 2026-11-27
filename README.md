@@ -63,7 +63,7 @@ git clone --depth 1 https://github.com/archibate/agent-skills.git && cd agent-sk
 
 ### 其他得力助手 🤲
 
-- 第三方技能集成🔧——`lark-cli`, `agent-browser`
+- 第三方技能集成🔧——`lark-cli`, `slack-cli`, `agent-browser`
 - MCP 占用上下文💥——小彭老师转成技能：`web-search`, `context7`, `grep-app`, `chrome-cdp`
 - 读取各种网页，反反爬🐛——`web-fetch`（建议配合 `web-search` 安装）
 - AI 自检前端渲染排版错误🔍——`visual-qa`（建议配合 `agent-browser` 安装）
@@ -73,7 +73,6 @@ git clone --depth 1 https://github.com/archibate/agent-skills.git && cd agent-sk
 - 被纠正过的错误不再犯📝——`apply-feedback`
 - 让 Codex 也能后台监控唤醒🖥️——`monitor-wakeup`（模仿 Claude Code 的 Monitor）
 - 让 Pi 也并行多智能体🤖——`pi-subagents`（模仿 Claude Code 的 ultracode）
-- Herdr 拆分省钱智能体团队💸——`herdr-team`（膏贵模型只负责派活验收，便宜模型擦屁股脏活）
 - 面向现代模型的提示词规范✍️——`writing-prompt`
 - Codex App 同款 GUI 自动化👁️——`computer-use`（纯技能，无需 MCP）
 - 汇报别写小作文✂️——`minimalist`（唠叨得受不了时念咒语 `/minimalist`）

@@ -39,7 +39,7 @@ Tool: put the lesson in the narrowest page of the tool's skill whose load condit
 - It can apply whenever the skill is in use, or the skill is one page → the skill's `SKILL.md`.
 - It applies only under the condition on which `SKILL.md` sends the agent to `references/<page>.md` → that page.
 
-With no skill for the tool, create an optional one under `~/.agents/skills/<name>/`, with a description that triggers when the tool is used and the tool's own know-how beside the lessons.
+With no skill for the tool, create one under `~/.agents/skills/local/<name>/`, with a description that triggers when the tool is used and the tool's own know-how beside the lessons, and link it as `~/.claude/skills/<name>`. `~/.agents` is designed to be a public repo that ignores `skills/local/`, so the skill and its lessons stay private.
 
 These files may contain an installer-managed block between `<!-- archibate/agent-skills:begin -->` and `<!-- archibate/agent-skills:end -->`; reinstall overwrites it. Place the section after the end marker. Do not edit `~/.agents/AGENTS.md`: it is the installer source, committed to a public repo.
 

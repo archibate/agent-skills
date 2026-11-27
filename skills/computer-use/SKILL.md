@@ -53,15 +53,23 @@ after a restart or routing change. Do not silently fall back to the user's deskt
 3. Send the intended click, drag, scroll, text, or key events. Pair held keys and
    buttons with releases, including error/cancellation cleanup. Use actual input
    events when input behavior is what the test measures.
-4. Wait for the application to process the action, then capture and inspect the
-   result. Prefer bounded state/readiness checks where available; a command exit
-   code or fixed sleep alone does not prove the intended transition occurred.
+4. Capture the result soon after the action, then inspect it. Toasts, validation
+   messages, and hover feedback can vanish within seconds, so a long fixed sleep
+   before a single capture can miss them. For a slow transition, capture at short
+   intervals until the expected state appears or a deadline passes, and keep the
+   frames that changed. A command exit code or fixed sleep alone does not prove the
+   intended transition occurred.
 
 Reobserve after unexpected dialogs, navigation, geometry changes, focus loss, or
 failed expectations. Do not keep clicking old coordinates to recover blindly.
 Logs and application instrumentation can establish mechanics or hidden state;
 visual claims require rendered evidence. Verify whether capture includes the
 pointer before using a screenshot to judge cursor visibility.
+
+Screenshots are weak evidence for exact text: glyphs such as `I l 1 O 0` look
+alike, and long text may not fit in one view. When exact text matters and the app
+supports copying, copy the text in the owned session, read the clipboard, and
+cross-check the result against the screenshot.
 
 ## Batch established interactions
 

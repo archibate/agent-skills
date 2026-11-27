@@ -1,0 +1,4 @@
+interface:
+  display_name: "Slack CLI"
+  short_description: "Build Slack apps, call the Slack Web API, and search Slack docs."
+  default_prompt: "Use $slack-cli to handle this Slack task."
