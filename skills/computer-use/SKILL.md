@@ -33,6 +33,9 @@ Choose tools against the actual session:
 
 - X11: read [the Xvfb/Openbox reference](references/x11.md) for a private desktop,
   screenshot capture, and `xdotool` events.
+- Web pages: read [the private browser reference](references/browser.md) for a
+  launcher that runs Chromium on a private X11 desktop with CDP and optional
+  persistent logins. It works the same from a Wayland desktop.
 - Wayland: use a private compositor/session and its supported capture/input tools.
   Verify that both address that session; global input injection can reach the user's
   real seat. X11 tools only cover applicable Xwayland clients, not every native app.

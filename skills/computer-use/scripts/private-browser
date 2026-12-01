@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# Chromium in a private Xvfb + Openbox desktop, with a CDP port.
+#
+#   private-browser start [--profile NAME] [--size WxH] [URL]
+#   private-browser stop SESSION_DIR
+#
+# start prints SESSION_DIR. `source SESSION_DIR/session.env` sets DISPLAY and
+# XAUTHORITY for import/xdotool/xclip; SESSION_DIR/cdp runs chrome-cdp's cdp.mjs
+# against this browser.
+# Without --profile the browser profile lives in SESSION_DIR and is discarded on
+# stop. With --profile NAME it persists in $PROFILE_ROOT/NAME, so logins survive.
+set -euo pipefail
+
+PROFILE_ROOT=${PRIVATE_BROWSER_PROFILES:-$HOME/.local/share/private-browser/profiles}
+SESSION_ROOT=${XDG_RUNTIME_DIR:-/tmp}/private-browser
+CDP_MJS=$(realpath "$(dirname "$0")/../../chrome-cdp/scripts/cdp.mjs")
+
+die() { echo "private-browser: $*" >&2; exit 1; }
+
+# Signal a recorded PID only if its command line still mentions the session dir.
+kill_owned() {
+  local pid=$1 dir=$2
+  [[ -r /proc/$pid/cmdline ]] || return 0
+  tr '\0' ' ' </proc/"$pid"/cmdline | grep -qF -- "$dir" || return 0
+  kill "$pid" 2>/dev/null || true
+  for _ in {1..50}; do [[ -e /proc/$pid ]] || return 0; sleep 0.1; done
+  kill -9 "$pid" 2>/dev/null || true
+}
+
+stop() {
+  local dir=${1:?SESSION_DIR}
+  dir=$(realpath "$dir")
+  [[ -f $dir/pids ]] || die "$dir is not a private-browser session"
+  # Reverse start order: chromium, openbox, Xvfb.
+  tac "$dir/pids" | while read -r _ pid; do kill_owned "$pid" "$dir"; done
+  rm -f "$dir/pids"
+  echo "stopped $dir (logs and screenshots kept)"
+}
+
+start() {
+  local profile="" size=1600x1000 url=about:blank
+  while (($#)); do
+    case $1 in
+      --profile) profile=${2:?}; shift 2 ;;
+      --size) size=${2:?}; shift 2 ;;
+      -*) die "unknown option $1" ;;
+      *) url=$1; shift ;;
+    esac
+  done
+  [[ $profile =~ ^[A-Za-z0-9._-]+$ || -z $profile ]] || die "bad profile name"
+
+  mkdir -p "$SESSION_ROOT"
+  local dir
+  dir=$(mktemp -d "$SESSION_ROOT/s.XXXXXX")
+  local auth=$dir/Xauthority
+  touch "$auth"; chmod 600 "$auth"
+  : >"$dir/pids"
+
+  local userdata=$dir/profile
+  if [[ -n $profile ]]; then
+    userdata=$PROFILE_ROOT/$profile
+    mkdir -p "$userdata"
+    # SingletonLock is a symlink to HOST-PID; a dead PID is a stale lock Chromium clears.
+    local lock
+    if lock=$(readlink "$userdata/SingletonLock") && kill -0 "${lock##*-}" 2>/dev/null; then
+      rm -rf "$dir"; die "profile $profile is open in another session"
+    fi
+  fi
+  mkdir -p "$userdata" "$dir/home" "$dir/shots"
+
+  # Pick a display with no socket or lock, then let Xvfb confirm it via -displayfd.
+  local n disp="" cookie
+  cookie=$(mcookie)
+  for n in $(seq 120 199); do
+    [[ -e /tmp/.X11-unix/X$n || -e /tmp/.X$n-lock ]] && continue
+    xauth -q -f "$auth" add ":$n" . "$cookie"
+    setsid Xvfb ":$n" -screen 0 "${size}x24" -nolisten tcp -auth "$auth" \
+      -displayfd 3 3>"$dir/display" >"$dir/xvfb.log" 2>&1 </dev/null &
+    local xpid=$!
+    for _ in {1..50}; do
+      [[ -s $dir/display ]] && break
+      kill -0 "$xpid" 2>/dev/null || break
+      sleep 0.1
+    done
+    if [[ -s $dir/display ]]; then
+      disp=:$(tr -d '\n' <"$dir/display")
+      echo "xvfb $xpid" >>"$dir/pids"
+      break
+    fi
+    kill "$xpid" 2>/dev/null || true
+    xauth -q -f "$auth" remove ":$n"
+  done
+  [[ -n $disp ]] || { echo "$dir"; die "no free display, see $dir/xvfb.log"; }
+
+  cat >"$dir/openbox.xml" <<'XML'
+<?xml version="1.0"?>
+<openbox_config xmlns="http://openbox.org/3.4/rc">
+  <focus><focusNew>yes</focusNew><followMouse>no</followMouse></focus>
+  <applications><application class="*"><maximized>yes</maximized><decor>no</decor></application></applications>
+  <desktops><number>1</number></desktops>
+</openbox_config>
+XML
+
+  # Scoped environment: private display, no route to the live Wayland session or its bus.
+  local -a envv=(env -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u SWAYSOCK -u NIRI_SOCKET
+    DISPLAY="$disp" XAUTHORITY="$auth" HOME="$dir/home"
+    XDG_CONFIG_HOME="$dir/home/.config" XDG_CACHE_HOME="$dir/home/.cache"
+    XDG_DATA_HOME="$dir/home/.local/share" XDG_SESSION_TYPE=x11)
+
+  setsid "${envv[@]}" openbox --config-file "$dir/openbox.xml" \
+    >"$dir/openbox.log" 2>&1 </dev/null &
+  echo "openbox $!" >>"$dir/pids"
+
+  setsid "${envv[@]}" chromium \
+    --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
+    --remote-debugging-port=0 --no-first-run --no-default-browser-check \
+    --disable-features=Translate --mute-audio --force-dark-mode \
+    --window-position=0,0 --window-size="${size/x/,}" \
+    --class=private-browser "$url" >"$dir/chromium.log" 2>&1 </dev/null &
+  echo "chromium $!" >>"$dir/pids"
+
+  # Chromium writes the chosen CDP port to DevToolsActivePort in the user data dir.
+  local portfile=$userdata/DevToolsActivePort
+  for _ in {1..100}; do
+    [[ -s $portfile && $portfile -nt $dir/pids ]] && break
+    sleep 0.1
+  done
+  if ! [[ -s $portfile && $portfile -nt $dir/pids ]]; then
+    stop "$dir" >&2; die "chromium did not open CDP, see $dir/chromium.log"
+  fi
+
+  cat >"$dir/session.env" <<ENV
+export DISPLAY=$disp
+export XAUTHORITY=$auth
+export PRIVATE_BROWSER_SESSION=$dir
+ENV
+
+  # cdp.mjs keeps one hub socket per runtime dir; a private runtime dir keeps this
+  # session's hub apart from any hub attached to the user's own browser.
+  mkdir -m 700 "$dir/run"
+  cat >"$dir/cdp" <<SH
+#!/bin/sh
+XDG_RUNTIME_DIR='$dir/run' CDP_PORT_FILE='$portfile' exec node '$CDP_MJS' "\$@"
+SH
+  chmod +x "$dir/cdp"
+  echo "$dir"
+}
+
+case ${1:-} in
+  start) shift; start "$@" ;;
+  stop) shift; stop "$@" ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+esac
