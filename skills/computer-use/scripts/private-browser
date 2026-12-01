@@ -7,6 +7,8 @@
 # start prints SESSION_DIR. `source SESSION_DIR/session.env` sets DISPLAY and
 # XAUTHORITY for import/xdotool/xclip; SESSION_DIR/cdp runs chrome-cdp's cdp.mjs
 # against this browser.
+# PRIVATE_BROWSER_BIN overrides the browser, which defaults to the first of
+# chromium / chromium-browser / google-chrome-stable / google-chrome on PATH.
 # Without --profile the browser profile lives in SESSION_DIR and is discarded on
 # stop. With --profile NAME it persists in $PROFILE_ROOT/NAME, so logins survive.
 set -euo pipefail
@@ -48,6 +50,17 @@ start() {
     esac
   done
   [[ $profile =~ ^[A-Za-z0-9._-]+$ || -z $profile ]] || die "bad profile name"
+
+  local tool browser=${PRIVATE_BROWSER_BIN:-}
+  for tool in Xvfb openbox xauth mcookie node; do
+    command -v "$tool" >/dev/null || die "missing $tool"
+  done
+  if [[ -z $browser ]]; then
+    for tool in chromium chromium-browser google-chrome-stable google-chrome; do
+      command -v "$tool" >/dev/null && { browser=$tool; break; }
+    done
+  fi
+  [[ -n $browser ]] || die "no Chromium-based browser found; set PRIVATE_BROWSER_BIN"
 
   mkdir -p "$SESSION_ROOT"
   local dir
@@ -113,11 +126,11 @@ XML
 
   # Xvfb only offers software GL, so Chromium would drop WebGL; ANGLE over EGL
   # renders on the GPU through its render node without the X server.
-  setsid "${envv[@]}" chromium \
+  setsid "${envv[@]}" "$browser" \
     --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
     --use-angle=gl-egl \
     --remote-debugging-port=0 --no-first-run --no-default-browser-check \
-    --disable-features=Translate --mute-audio --force-dark-mode \
+    --disable-features=Translate --mute-audio \
     --window-position=0,0 --window-size="${size/x/,}" \
     --class=private-browser "$url" >"$dir/chromium.log" 2>&1 </dev/null &
   echo "chromium $!" >>"$dir/pids"
