@@ -4,7 +4,8 @@ description: >-
   Operate and test graphical applications through screenshots, coordinates, and
   input events using available shell tools or platform automation. Use for desktop
   GUI interaction, game reproductions, and scripted visual workflows, including
-  private headless desktops.
+  private headless desktops. Also use for web pages that block headless browsers
+  or need a saved login, through a private headful Chromium.
 ---
 
 # Computer use

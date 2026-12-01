@@ -18,7 +18,8 @@ Work down this fallback ladder in order. Each step is only tried when prior step
 6. **Generic site** (articles, docs, tech blogs, unknown) → `npx defuddle parse <url> --markdown` — see `references/defuddle.md`
 7. **JS-rendered page** (defuddle returns empty / skeleton-only content) → `$agent-browser` skill
 8. **Cloudflare / anti-bot protection** (Turnstile, blocked responses, 403/503) → read `references/scrapling.md`
-9. **Still blocked and genuinely need this page** → ask the user to open it and paste the content, or offer the `$chrome-cdp` skill (requires explicit user approval first). Otherwise, give up and report the failure.
+9. **Still blocked, or the page needs a login** → the private browser of the `$computer-use` skill (`references/browser.md`): a headful Chromium on a private desktop that needs no approval; a named profile keeps logins the user made there
+10. **Still blocked and genuinely need this page** → ask the user to open it and paste the content, or offer the `$chrome-cdp` skill (requires explicit user approval first). Otherwise, give up and report the failure.
 
 ## Bulk discovery
 
