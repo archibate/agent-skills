@@ -111,8 +111,11 @@ XML
     >"$dir/openbox.log" 2>&1 </dev/null &
   echo "openbox $!" >>"$dir/pids"
 
+  # Xvfb only offers software GL, so Chromium would drop WebGL; ANGLE over EGL
+  # renders on the GPU through its render node without the X server.
   setsid "${envv[@]}" chromium \
     --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
+    --use-angle=gl-egl \
     --remote-debugging-port=0 --no-first-run --no-default-browser-check \
     --disable-features=Translate --mute-audio --force-dark-mode \
     --window-position=0,0 --window-size="${size/x/,}" \
