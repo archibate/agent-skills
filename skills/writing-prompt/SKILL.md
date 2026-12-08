@@ -1,7 +1,7 @@
 ---
 name: writing-prompt
 description: >
-  Create or edit agent-facing/LLM prompts using modern prompt-engineering practices. Use this skill before editing agent-facing docs, rule files, references, skills, memory, or any form of LLM prompt. Also use it before designing agent-facing JSON Schema, MCP tool prompts, or tool/script/CLI responses, and before writing LLM tests or evaluations.
+  Create or edit agent-facing/LLM prompts using modern prompt-engineering practices. Use this skill before editing agent-facing docs, rule files, references, skills, memory, or any form of LLM prompt. Also use it before writing a task prompt that launches a subagent, before designing agent-facing JSON Schema, MCP tool prompts, or tool/script/CLI responses, and before writing LLM tests or evaluations.
 ---
 
 # Writing Prompt
@@ -94,6 +94,17 @@ With subjective conditions, wording may also influence how readily the model jud
 </example>
 
 In this example, `only when` reinforced the default of leaving the timeout unchanged. Choose the wording by its intended meaning first, then refine it using observed behavior from the target model.
+
+## Delegating to a subagent
+
+A task prompt that launches a subagent is a prompt too. A comparable subagent sees the live situation that the delegating agent cannot: the actual pages, errors, data, and how the work unfolds. Hand it the decisions that depend on that situation.
+
+- State the goal, the background it lacks, what the user cares about, and the constraints that truly bind.
+- Give reference points in place of invented thresholds: "site A at 356 per day is too loud; site B at 120 per day is fine" rather than "reject above 250".
+- Leave methods, retry counts, request rates, cutoffs, and stopping times to the subagent. Describe the risk instead: "the site rate-limits and flags accounts after repeated failures".
+- Write a number when it records an external fact, such as a documented API quota or a deadline the user set.
+
+An invented number becomes a rule the subagent keeps following after it can see the number does not fit.
 
 ## Decision boundaries
 
