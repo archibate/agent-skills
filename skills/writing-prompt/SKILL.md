@@ -100,11 +100,11 @@ In this example, `only when` reinforced the default of leaving the timeout uncha
 A task prompt that launches a subagent is a prompt too. A comparable subagent sees the live situation that the delegating agent cannot: the actual pages, errors, data, and how the work unfolds. Hand it the decisions that depend on that situation.
 
 - State the goal, the background it lacks, what the user cares about, and the constraints that truly bind.
-- Give reference points in place of invented thresholds: "site A at 356 per day is too loud; site B at 120 per day is fine" rather than "reject above 250".
 - Leave methods, retry counts, request rates, cutoffs, and stopping times to the subagent. Describe the risk instead: "the site rate-limits and flags accounts after repeated failures".
-- Write a number when it records an external fact, such as a documented API quota or a deadline the user set.
+- Write a number only when it records an external fact, such as a documented API quota or a deadline the user set.
+- Do not invent constraints without evidence in your context or user original request.
 
-An invented number becomes a rule the subagent keeps following after it can see the number does not fit.
+Subagents treat your prompt as user request to obey faithfully. An invented constraint becomes an artificial blocker the subagent keeps following even after it can see and understand the situation does not fit.
 
 ## Decision boundaries
 
