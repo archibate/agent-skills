@@ -37,6 +37,8 @@ Choose tools against the actual session:
 - Web pages: read [the private browser reference](references/browser.md) for a
   launcher that runs Chromium on a private X11 desktop with CDP and optional
   persistent logins. It works the same from a Wayland desktop.
+- Slider captchas and other drag checks: read [the human-like drag reference](references/human-drag.md)
+  before dragging.
 - Wayland: use a private compositor/session and its supported capture/input tools.
   Verify that both address that session; global input injection can reach the user's
   real seat. X11 tools only cover applicable Xwayland clients, not every native app.

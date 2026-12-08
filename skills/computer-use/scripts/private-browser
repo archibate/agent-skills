@@ -126,9 +126,12 @@ XML
 
   # Xvfb only offers software GL, so Chromium would drop WebGL; ANGLE over EGL
   # renders on the GPU through its render node without the X server.
+  # An open debugging port sets navigator.webdriver, which sites answer with bot
+  # challenges; AutomationControlled off keeps it false, and --test-type hides the
+  # unsupported-flag infobar that would otherwise shrink the viewport.
   setsid "${envv[@]}" "$browser" \
     --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
-    --use-angle=gl-egl \
+    --use-angle=gl-egl --disable-blink-features=AutomationControlled --test-type \
     --remote-debugging-port=0 --no-first-run --no-default-browser-check \
     --disable-features=Translate --mute-audio \
     --window-position=0,0 --window-size="${size/x/,}" \

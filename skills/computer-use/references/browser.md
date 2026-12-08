@@ -19,6 +19,10 @@ session cannot reach, and it is locked while the user's browser runs. When a sit
 needs a login, start the named profile, show the user a screenshot of the login
 page, and act on their answers or have them scan a QR code from a screenshot.
 
+An open debugging port makes Chromium set `navigator.webdriver`, which sites read to
+decide on bot challenges, so the launcher turns off Blink's AutomationControlled
+feature.
+
 Use CDP to read the page: `snap` for the accessibility tree, `html`, `eval`, and
 element rectangles to locate targets. Click and type with `xdotool` when the site
 may check for real input events; CDP `click`/`type` are fine elsewhere. CDP
