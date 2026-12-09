@@ -7,7 +7,7 @@ never touches the user's desktop or browser.
 ```bash
 S=$(scripts/private-browser start [--profile NAME] [--size WxH] [URL])
 source "$S/session.env"          # DISPLAY, XAUTHORITY for import / xdotool / xclip
-"$S/cdp" list                    # chrome-cdp's cdp.mjs, bound to this browser
+"$S/cdp" list                    # scripts/cdp.mjs, bound to this browser
 scripts/private-browser stop "$S"
 ```
 

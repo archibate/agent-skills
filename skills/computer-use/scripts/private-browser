@@ -5,17 +5,18 @@
 #   private-browser stop SESSION_DIR
 #
 # start prints SESSION_DIR. `source SESSION_DIR/session.env` sets DISPLAY and
-# XAUTHORITY for import/xdotool/xclip; SESSION_DIR/cdp runs chrome-cdp's cdp.mjs
+# XAUTHORITY for import/xdotool/xclip; SESSION_DIR/cdp runs the bundled cdp.mjs
 # against this browser.
 # PRIVATE_BROWSER_BIN overrides the browser, which defaults to the first of
-# chromium / chromium-browser / google-chrome-stable / google-chrome on PATH.
+# chromium / chromium-browser / google-chrome-stable / google-chrome on PATH that
+# is not a snap, then to a Chrome that agent-browser or Playwright downloaded.
 # Without --profile the browser profile lives in SESSION_DIR and is discarded on
 # stop. With --profile NAME it persists in $PROFILE_ROOT/NAME, so logins survive.
 set -euo pipefail
 
 PROFILE_ROOT=${PRIVATE_BROWSER_PROFILES:-$HOME/.local/share/private-browser/profiles}
 SESSION_ROOT=${XDG_RUNTIME_DIR:-/tmp}/private-browser
-CDP_MJS=$(realpath "$(dirname "$0")/../../chrome-cdp/scripts/cdp.mjs")
+CDP_MJS=$(realpath "$(dirname "$0")/cdp.mjs")
 
 die() { echo "private-browser: $*" >&2; exit 1; }
 
@@ -56,8 +57,16 @@ start() {
     command -v "$tool" >/dev/null || die "missing $tool"
   done
   if [[ -z $browser ]]; then
-    for tool in chromium chromium-browser google-chrome-stable google-chrome; do
-      command -v "$tool" >/dev/null && { browser=$tool; break; }
+    # Snap confinement blocks the session dirs, so skip snap launchers. Browsers
+    # that automation tools downloaded are the fallback, newest first.
+    local path
+    for path in $(command -v chromium chromium-browser google-chrome-stable google-chrome) \
+      $(ls -td "$HOME"/.agent-browser/browsers/chrome-*/chrome \
+        "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/chrome 2>/dev/null); do
+      [[ -x $path ]] || continue
+      [[ $(realpath "$path") == /snap/* ]] && continue
+      [[ $(head -c2 "$path") == '#!' ]] && grep -qs /snap/ "$path" && continue
+      browser=$path; break
     done
   fi
   [[ -n $browser ]] || die "no Chromium-based browser found; set PRIVATE_BROWSER_BIN"
@@ -125,13 +134,19 @@ XML
   echo "openbox $!" >>"$dir/pids"
 
   # Xvfb only offers software GL, so Chromium would drop WebGL; ANGLE over EGL
-  # renders on the GPU through its render node without the X server.
+  # renders on the GPU through its render node without the X server. Without a
+  # render node, SwiftShader keeps WebGL in software: a page without WebGL looks
+  # like a bot.
+  local -a gl=(--use-angle=gl-egl)
+  compgen -G '/dev/dri/renderD*' >/dev/null ||
+    gl=(--use-angle=swiftshader --enable-unsafe-swiftshader)
   # An open debugging port sets navigator.webdriver, which sites answer with bot
-  # challenges; AutomationControlled off keeps it false, and --test-type hides the
-  # unsupported-flag infobar that would otherwise shrink the viewport.
+  # challenges; AutomationControlled off keeps it false. --test-type hides the
+  # unsupported-flag infobar and --disable-infobars the Chrome for Testing banner,
+  # either of which would otherwise shrink the viewport.
   setsid "${envv[@]}" "$browser" \
     --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
-    --use-angle=gl-egl --disable-blink-features=AutomationControlled --test-type \
+    "${gl[@]}" --disable-blink-features=AutomationControlled --test-type --disable-infobars \
     --remote-debugging-port=0 --no-first-run --no-default-browser-check \
     --disable-features=Translate --mute-audio \
     --window-position=0,0 --window-size="${size/x/,}" \
