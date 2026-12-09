@@ -23,6 +23,12 @@ An open debugging port makes Chromium set `navigator.webdriver`, which sites rea
 decide on bot challenges, so the launcher turns off Blink's AutomationControlled
 feature.
 
+Before switching IPs or proxies to get past a challenge, find what it keys on. If
+a cookie-less `curl` gets the same challenge from every exit, the gate is the
+missing cookie and a new IP will not help. Pass the challenge once in a named
+profile, over VNC when the user has to solve it; later sessions with that profile
+reuse the cookie.
+
 Use CDP to read the page: `snap` for the accessibility tree, `html`, `eval`, and
 element rectangles to locate targets. Click and type with `xdotool` when the site
 may check for real input events; CDP `click`/`type` are fine elsewhere. CDP

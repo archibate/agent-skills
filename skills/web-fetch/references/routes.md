@@ -17,6 +17,7 @@
 | `weibo.com` (微博) | Read `references/scrapling.md` — JS-rendered status pages; escalate to `$chrome-cdp` if stealthy-fetch returns only chrome |
 | `xiaohongshu.com` (小红书) | Read `references/scrapling.md` — aggressive anti-bot; escalate to `$chrome-cdp` if stealthy-fetch fails |
 | `douban.com` / `movie.douban.com` (豆瓣) | Desktop returns an anti-bot `载入中…` shell. Use the mobile host with an iPhone UA: `curl -sL -A 'Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1' 'https://m.douban.com/movie/subject/<id>/' \| defuddle parse --markdown` — full server-rendered body (评分, 简介, 影评). If blocked, read `references/scrapling.md` |
+| `58.com` (58 同城) | Rental listing pages challenge every cookie-less visitor with a NetEase Yidun captcha (click-the-characters or slider), whatever the IP, plain `curl` included. Use the `$computer-use` private browser with a named profile and have the user pass the captcha over screen sharing; it may ask twice in a row. Later sessions with that profile go straight in; the `xxzl*` cookies last a year |
 | `y.qq.com` (QQ 音乐) | Hard — `stealthy-fetch` returns the homepage shell instead of song data. Use `$chrome-cdp` with the user's logged-in session, or ask them to paste |
 | `music.163.com` (网易云音乐) | Plain defuddle for basic info — `<title>` has song + artist. For lyrics / comments / playlists use the community-maintained `NeteaseCloudMusicApi` (self-hosted Node proxy over the internal API) |
 | `wallstreetcn.com` (华尔街见闻) | Plain defuddle works — server-rendered with `_articleBody_…` class; no auth needed for public articles |
@@ -60,7 +61,7 @@ These routes apply when the requested operation matches; ordinary page-text fetc
 
 | Requested operation | Preferred path |
 |---|---|
-| Anti-bot / Cloudflare / Turnstile challenge; blocked 403/503 response | Read `references/scrapling.md` for browser-backed fetching; set up dependencies only when selecting this backend |
+| Anti-bot / Cloudflare / Turnstile challenge; blocked 403/503 response | The `$computer-use` private browser; if still blocked, read `references/scrapling.md` and set up its dependencies only when selecting that backend |
 | PDF figures, tables, or equations | `jina pdf <url>`; use `--type figure,table` to select figures/tables — read `references/jina.md` |
 | Page links or images | `jina read <url> --links --images` — read `references/jina.md` |
 | Page screenshot | `jina screenshot <url> -o page.png` — read `references/jina.md` |

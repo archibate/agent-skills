@@ -17,8 +17,8 @@ Work down this fallback ladder in order. Each step is only tried when prior step
 5. **Site that you know how to fetch elegently** → try it → append to `references/routes.md` after verified working
 6. **Generic site** (articles, docs, tech blogs, unknown) → `npx defuddle parse <url> --markdown` — see `references/defuddle.md`
 7. **JS-rendered page** (defuddle returns empty / skeleton-only content) → `$agent-browser` skill
-8. **Cloudflare / anti-bot protection** (Turnstile, blocked responses, 403/503) → read `references/scrapling.md`
-9. **Still blocked, or the page needs a headful browser** → the private browser of the `$computer-use` skill: a headful Chromium on a private desktop that needs no approval
+8. **Cloudflare / anti-bot protection, or the page needs a headful browser** (Turnstile, captcha, blocked responses, 403/503) → the private browser of the `$computer-use` skill: a headful Chromium on a private desktop that needs no approval. When a challenge stops it, its browser reference covers finding what the challenge keys on and handing the challenge to the user
+9. **Still blocked** → read `references/scrapling.md`
 10. **Still blocked and genuinely need this page** → ask the user to open it and paste the content, or offer the `$chrome-cdp` skill (requires explicit user approval first). Otherwise, give up and report the failure.
 
 ## Bulk discovery
