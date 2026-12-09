@@ -2,6 +2,7 @@
 # Chromium in a private Xvfb + Openbox desktop, with a CDP port.
 #
 #   private-browser start [--profile NAME] [--size WxH] [URL]
+#   private-browser vnc SESSION_DIR [--view-only | --stop]
 #   private-browser stop SESSION_DIR
 #
 # start prints SESSION_DIR. `source SESSION_DIR/session.env` sets DISPLAY and
@@ -38,6 +39,45 @@ stop() {
   tac "$dir/pids" | while read -r _ pid; do kill_owned "$pid" "$dir"; done
   rm -f "$dir/pids"
   echo "stopped $dir (logs and screenshots kept)"
+}
+
+# Share the session's screen over VNC on a free localhost port and print the port,
+# for a person who must watch or take over (a captcha, a login). Anyone reaching
+# the port sees the browser and, without --view-only, drives it, so keep it behind
+# an authenticated tunnel or web client. --stop ends sharing and keeps the browser.
+vnc() {
+  local dir=${1:?SESSION_DIR} mode=${2:-}
+  dir=$(realpath "$dir")
+  [[ -f $dir/pids ]] || die "$dir is not a private-browser session"
+  if [[ $mode == --stop ]]; then
+    local pid
+    pid=$(awk '$1 == "x11vnc" {print $2}' "$dir/pids")
+    [[ -n $pid ]] && kill_owned "$pid" "$dir"
+    sed -i '/^x11vnc /d' "$dir/pids"
+    return
+  fi
+  local -a extra=()
+  case $mode in
+    --view-only) extra=(-viewonly) ;;
+    "") ;;
+    *) die "unknown option $mode" ;;
+  esac
+  command -v x11vnc >/dev/null || die "missing x11vnc"
+  grep -q '^x11vnc ' "$dir/pids" && die "VNC already shared for $dir, see $dir/x11vnc.out"
+  local disp=:$(tr -d '\n' <"$dir/display")
+  # x11vnc picks a free port from 5900 up and prints PORT=N on stdout.
+  : >"$dir/x11vnc.out"
+  setsid x11vnc -display "$disp" -auth "$dir/Xauthority" -localhost -nopw -shared \
+    -forever "${extra[@]}" -o "$dir/x11vnc.log" >"$dir/x11vnc.out" 2>&1 </dev/null &
+  echo "x11vnc $!" >>"$dir/pids"
+  local port=""
+  for _ in {1..100}; do
+    port=$(sed -n 's/^PORT=\([0-9]*\)$/\1/p' "$dir/x11vnc.out")
+    [[ -n $port ]] && break
+    sleep 0.1
+  done
+  [[ -n $port ]] || { vnc "$dir" --stop; die "x11vnc reported no port, see $dir/x11vnc.log"; }
+  echo "$port"
 }
 
 start() {
@@ -143,9 +183,12 @@ XML
   # An open debugging port sets navigator.webdriver, which sites answer with bot
   # challenges; AutomationControlled off keeps it false. --test-type hides the
   # unsupported-flag infobar and --disable-infobars the Chrome for Testing banner,
-  # either of which would otherwise shrink the viewport.
+  # either of which would otherwise shrink the viewport. --crash-dumps-dir puts the
+  # session dir on the command line, so stop still owns this Chromium when a named
+  # profile lives outside the session.
   setsid "${envv[@]}" "$browser" \
-    --user-data-dir="$userdata" --ozone-platform=x11 --password-store=basic \
+    --user-data-dir="$userdata" --crash-dumps-dir="$dir/crash" \
+    --ozone-platform=x11 --password-store=basic \
     "${gl[@]}" --disable-blink-features=AutomationControlled --test-type --disable-infobars \
     --remote-debugging-port=0 --no-first-run --no-default-browser-check \
     --disable-features=Translate --mute-audio \
@@ -182,6 +225,7 @@ SH
 
 case ${1:-} in
   start) shift; start "$@" ;;
+  vnc) shift; vnc "$@" ;;
   stop) shift; stop "$@" ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

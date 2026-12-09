@@ -30,4 +30,12 @@ coordinates are CSS pixels inside the viewport; the window sits at the root orig
 the toolbar height (`eval 'outerHeight - innerHeight'`) to y before passing them
 to `xdotool`.
 
+When a person has to see or do a step themselves, such as a captcha the agent keeps
+misreading, `scripts/private-browser vnc "$S"` shares the session's screen over VNC
+and prints a localhost port; `--view-only` lets them watch without input, and
+`vnc "$S" --stop` ends sharing while the browser keeps its cookies. The port has no
+password, so reach it only through something authenticated, such as an SSH tunnel
+or a noVNC page behind a login. Take back control after they finish, and stop
+sharing as soon as their part is done.
+
 Screenshots go in `$S/shots/`. Logs stay in `$S/` after stop.
