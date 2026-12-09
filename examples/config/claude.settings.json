@@ -32,7 +32,8 @@
     "DISABLE_FEEDBACK_COMMAND": "1",
     "DISABLE_AUTOUPDATER": "1",
     "DISABLE_INSTALL_GITHUB_APP_COMMAND": "1",
-    "CLAUDE_CODE_DISABLE_WORKFLOWS": "1"
+    "CLAUDE_CODE_DISABLE_WORKFLOWS": "1",
+    "CLAUDE_CODE_MODEL_CAPABILITIES": "-original_games_guidance,-finishing_work_guidance,-memory_guidance"
   },
   "attribution": {
     "sessionUrl": false
