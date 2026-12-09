@@ -18,4 +18,4 @@ It launches a headless Chromium with anti-detection tweaks, warms up on the zhih
 
 ## Limits
 
-Public articles and answers only. Login-gated content — collections (收藏夹), paywalled pieces, anything showing "登录后查看" — returns empty; escalate to `$chrome-cdp` with the user's logged-in session.
+Public articles and answers only. Login-gated content — collections (收藏夹), paywalled pieces, anything showing "登录后查看" — returns empty; escalate to the `$computer-use` private browser with a named profile the user has logged into.

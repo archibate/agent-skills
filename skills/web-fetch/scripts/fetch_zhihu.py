@@ -16,7 +16,8 @@ script does exactly that warmup, extracts the structured article payload, and
 prints markdown to stdout. No sidecar files.
 
 Login-gated content (collections, paywall, "登录后查看") still needs a real
-session — print an error and let the caller escalate to /chrome-cdp.
+session — print an error and let the caller escalate to the
+computer-use private browser.
 """
 import asyncio
 import glob
@@ -99,7 +100,7 @@ async def main(url):
 
     if not content_html.strip():
         sys.exit("fetch_zhihu.py: no content — page may be login-gated or a "
-                 "bot-challenge landed; escalate to /chrome-cdp with a session.")
+                 "bot-challenge landed; escalate to the computer-use private browser.")
 
     body = markdownify(content_html, heading_style="ATX").strip()
     head = f"# {title}\n\n> 作者: {author}　|　{url}\n\n" if title else ""
