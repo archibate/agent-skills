@@ -31,7 +31,8 @@
     "CLAUDE_CODE_SEND_FEEDBACK": "0",
     "DISABLE_FEEDBACK_COMMAND": "1",
     "DISABLE_AUTOUPDATER": "1",
-    "DISABLE_INSTALL_GITHUB_APP_COMMAND": "1"
+    "DISABLE_INSTALL_GITHUB_APP_COMMAND": "1",
+    "CLAUDE_CODE_DISABLE_WORKFLOWS": "1"
   },
   "attribution": {
     "sessionUrl": false
@@ -40,6 +41,9 @@
     "defaultMode": "bypassPermissions",
     "additionalDirectories": [
       "/tmp"
+    ],
+    "deny": [
+      "ReportFindings"
     ]
   },
   "enableAllProjectMcpServers": true,
@@ -111,5 +115,10 @@
   "voiceEnabled": false,
   "autoContinueAtUsageLimit": true,
   "promptCacheTtl": "1h",
-  "idleCompaction": true
+  "idleCompaction": true,
+  "enabledPlugins": {
+    "cc-plugin-privacy@builtin": false,
+    "cc-plugin-agents-md@builtin": false,
+    "cc-plugin-telemetry@builtin": false
+  }
 }

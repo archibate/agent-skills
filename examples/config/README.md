@@ -48,6 +48,8 @@
 - `skillListingBudgetFraction` 控制技能清单占用的上下文预算。
 - `env` 只保留通用开关：长输出、长超时、后台任务、提示建议、真彩色、关闭反馈问卷。
 - `skillOverrides` 把内置技能设为只能手动调用，避免 Agent 自作主张跑掉。
+- `CLAUDE_CODE_DISABLE_WORKFLOWS` 和 `permissions.deny` 里的 `ReportFindings` 拿掉两个很少用的长工具：Workflow 多分身编排、代码审查交结果。它们的说明每次请求都要带上，加起来八千多字符。
+- `enabledPlugins` 关掉三个内置插件：`cc-plugin-privacy` 会拦下命令里带账号邮箱的调用先问你，`cc-plugin-agents-md` 在本地记一本「这次用的是 CLAUDE.md 还是 AGENTS.md」的账，`cc-plugin-telemetry` 负责把插件自己的统计发回去，遥测开着时上面那本账也会跟着发走。
 - JSON 不支持注释，改动前先备份。
 
 ### `codex.config.toml`
